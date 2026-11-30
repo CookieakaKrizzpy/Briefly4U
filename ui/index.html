@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+  <title>Briefly – Übersicht</title>
+  <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+  <div class="hintergrund" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <div class="app">
+    <aside class="seitenleiste glas">
+      <div class="marke">
+        <img src="logo.png" alt="" width="38" height="38">
+        <span>Briefly</span>
+      </div>
+
+      <nav aria-label="Hauptnavigation">
+        <a href="#uebersicht" data-seite="uebersicht" class="aktiv" aria-current="page" title="Übersicht"><svg><use href="#i-uebersicht"/></svg><span>Übersicht</span></a>
+        <a href="#neu" data-seite="neu" title="Neue Dokumente"><svg><use href="#i-eingang"/></svg><span>Neue Dokumente</span><b class="zahl" id="nav-neu"></b></a>
+        <a href="#fristen" data-seite="fristen" title="Fristen"><svg><use href="#i-frist"/></svg><span>Fristen</span><b class="zahl warn" id="nav-fristen"></b></a>
+        <a href="#archiv" data-seite="archiv" title="Archiv"><svg><use href="#i-archiv"/></svg><span>Archiv</span><b class="zahl" id="nav-archiv" title="Dokumente ohne Datum"></b></a>
+      </nav>
+
+      <div class="unten">
+        <div class="status">
+          <p><i class="punkt" id="erkennung-punkt"></i><span><b id="erkennung-titel"></b><small id="erkennung-detail"></small></span></p>
+          <p><i class="punkt" id="sicherung-punkt"></i><span><b id="sicherung-titel"></b><small id="sicherung"></small></span></p>
+        </div>
+        <nav aria-label="Weitere">
+          <a href="#einstellungen" data-seite="einstellungen" title="Einstellungen"><svg><use href="#i-zahnrad"/></svg><span>Einstellungen</span></a>
+        </nav>
+      </div>
+    </aside>
+
+    <main>
+      <div class="betrieb glas" id="update-banner" role="status" hidden></div>
+      <div class="seite" id="seite-uebersicht">
+      <header class="kopf">
+        <div>
+          <h1 id="gruss"></h1>
+          <p id="datum"></p>
+        </div>
+        <label class="suche glas">
+          <svg><use href="#i-suche"/></svg>
+          <input type="search" id="suche" placeholder="Briefe durchsuchen – auch den Text darin" aria-label="Suche">
+        </label>
+        <button class="knopf haupt" type="button" id="hinzufuegen" title="Dateien hinzufügen"><svg><use href="#i-plus"/></svg><span>Dateien hinzufügen</span></button>
+      </header>
+
+      <section class="oben">
+        <article class="naechste glas" id="naechste" aria-labelledby="naechste-titel"></article>
+        <div class="kennzahlen" id="kennzahlen"></div>
+      </section>
+
+      <section class="mitte">
+        <article class="karte glas">
+          <div class="karten-kopf"><h2>Fristen und Termine</h2><a href="#fristen">Alle ansehen</a></div>
+          <ul class="liste" id="fristen"></ul>
+        </article>
+        <article class="karte glas">
+          <div class="karten-kopf"><h2>Warten auf Prüfung</h2><a href="#neu">Alle ansehen</a></div>
+          <ul class="liste" id="wartend"></ul>
+        </article>
+      </section>
+
+      <section class="untere">
+        <article class="karte glas">
+          <div class="karten-kopf"><h2>Abgelegt je Monat</h2><span class="leise" id="diagramm-summe"></span></div>
+          <div class="diagramm" id="diagramm"></div>
+        </article>
+        <article class="karte glas">
+          <div class="karten-kopf"><h2>Zuletzt abgelegt</h2><a href="#archiv">Zum Archiv</a></div>
+          <ul class="liste" id="zuletzt"></ul>
+        </article>
+      </section>
+      </div>
+
+      <div class="seite" id="seite-einstellungen" hidden>
+        <header class="kopf">
+          <div>
+            <h1>Einstellungen</h1>
+            <p>Ordner, Erkennung, Erinnerungen, Handy, Sicherung.</p>
+          </div>
+        </header>
+
+        <article class="karte glas abschnitt">
+          <h2>Ordner</h2>
+            <div class="ordnerzeile">
+              <span class="bezeichnung">Eingangsordner</span>
+              <span class="pfad" id="e-eingang"></span>
+              <button class="knopf klein" type="button" id="e-eingang-oeffnen">Öffnen</button>
+              <button class="knopf klein haupt" type="button" id="e-eingang-aendern">Ändern</button>
+            </div>
+            <div class="ordnerzeile">
+              <span class="bezeichnung">Zielordner</span>
+              <span class="pfad" id="e-ziel"></span>
+              <button class="knopf klein" type="button" id="e-ziel-oeffnen">Öffnen</button>
+              <button class="knopf klein haupt" type="button" id="e-ziel-aendern">Ändern</button>
+            </div>
+        </article>
+
+        <form id="form-einstellungen" class="seite" novalidate autocomplete="off">
+          <article class="karte glas abschnitt">
+            <h2>Erkennung</h2>
+            <label class="feld">Erkennungsdienst
+              <select id="e-provider"><option value="ollama">ollama – lokal auf diesem PC</option><option value="anthropic">anthropic – Cloud</option></select>
+            </label>
+            <div id="e-ollama" class="block">
+              <div class="modelle" id="e-modelle" role="radiogroup" aria-label="KI-Modell"></div>
+              <label class="feld">Eigenes Modell<input type="text" id="e-modell-eigen" placeholder="z. B. llama3.2-vision:32b" maxlength="100"></label>
+              <div class="reihe"><button class="knopf klein" type="button" id="e-hardware">Hardware analysieren und Empfehlung anzeigen</button></div>
+              <p class="erklaerung" id="e-hardware-text"></p>
+            </div>
+            <div id="e-anthropic" class="block" hidden>
+              <label class="feld">Anthropic API-Key<input type="password" id="e-apikey" autocomplete="new-password" maxlength="400"></label>
+            </div>
+            <label class="feld">Als unsicher markieren unter <output id="e-schwelle-wert"></output>
+              <input type="range" id="e-schwelle" min="0" max="100" step="5">
+            </label>
+            <label class="feld">Standard-Empfänger<input type="text" id="e-empfaenger" placeholder="wird übernommen, wenn kein anderer erkannt wird" maxlength="200"></label>
+            <label class="wahl"><input type="checkbox" id="e-volltext"><span>Text der Dokumente für die Suche speichern (lokal, Windows-Texterkennung)</span></label>
+            <div class="reihe"><span class="erklaerung" id="e-textanzahl"></span><button class="knopf klein" type="button" id="e-text-loeschen">Gespeicherten Text löschen</button></div>
+          </article>
+
+          <article class="karte glas abschnitt">
+            <h2>Erinnerungen und Kalender</h2>
+            <label class="feld">Erinnerung so viele Tage vor einer Frist oder einem Termin<input type="number" id="e-vorlauf" min="0" max="365" step="1"></label>
+            <label class="wahl"><input type="checkbox" id="e-abgelaufene"><span>Abgelaufene Fristen und vergangene Termine weiter anzeigen (mit Tagen seit Ablauf)</span></label>
+            <p class="erklaerung">Ausgeschaltet verschwinden sie aus Übersicht und Zählern. Gespeichert bleiben sie unter „Fristen“ → „Abgelaufen“.</p>
+            <label class="feld">Fristen zusätzlich anzeigen in
+              <select id="e-kalender"><option value="aus">keinem weiteren Kalender</option><option value="outlook">Outlook</option><option value="thunderbird">Thunderbird</option></select>
+            </label>
+            <p class="erklaerung" id="e-kalender-hinweis"></p>
+          </article>
+        </form>
+
+        <article class="karte glas abschnitt">
+          <h2>Fristen aufs Handy</h2>
+          <p class="erklaerung">Übertragen werden nur Fristart und Datum, bei Terminen auch die Uhrzeit (Ort nur zusammen mit dem Absender) – keine Dokumente und keine Dateipfade. Alles ist aus, bis du es einschaltest. Passwörter liegen ausschließlich im Windows-Passwortspeicher.</p>
+          <label class="wahl"><input type="checkbox" id="h-absender"><span>Absender mit übertragen (gilt nach dem nächsten Speichern bei iCloud oder E-Mail)</span></label>
+          <div class="zwei">
+            <section class="block">
+              <h3>iCloud-Kalender</h3>
+              <p class="erklaerung">Offene Fristen erscheinen im Kalender „Briefly“, mit Erinnerung 7 Tage und 1 Tag vorher. Erledige Fristen in Briefly, nicht am Handy.</p>
+              <label class="wahl"><input type="checkbox" id="i-aktiv"><span>Mit iCloud-Kalender abgleichen</span></label>
+              <label class="feld">Apple-ID<input type="email" id="i-benutzer" autocomplete="off" placeholder="name@icloud.com"></label>
+              <label class="feld">App-spezifisches Passwort (nicht dein Apple-Passwort)<input type="password" id="i-passwort" autocomplete="new-password"></label>
+              <div class="reihe">
+                <button class="knopf klein" type="button" id="i-passwortseite">Passwort bei Apple erstellen</button>
+                <button class="knopf klein" type="button" id="i-testen">Verbindung testen</button>
+                <button class="knopf klein haupt" type="button" id="i-speichern">Speichern &amp; abgleichen</button>
+                <button class="knopf klein" type="button" id="i-abmelden">Abmelden</button>
+              </div>
+              <p class="meldezeile" id="i-status" role="status"></p>
+            </section>
+            <section class="block">
+              <h3>Per E-Mail mit Termin-Anhang</h3>
+              <p class="erklaerung">Eine Mail, wenn eine Frist dazukommt oder sich ändert. Briefly sendet nur und liest nie dein Postfach.</p>
+              <label class="wahl"><input type="checkbox" id="m-aktiv"><span>Neue Fristen per E-Mail schicken</span></label>
+              <label class="feld">Anbieter<select id="m-anbieter"></select></label>
+              <label class="feld">Deine E-Mail-Adresse<input type="email" id="m-benutzer" autocomplete="off"></label>
+              <label class="feld">App-Passwort (nicht dein normales Passwort)<input type="password" id="m-passwort" autocomplete="new-password"></label>
+              <label class="feld">Empfänger<input type="email" id="m-empfaenger" autocomplete="off" placeholder="leer = an dich selbst"></label>
+              <div class="reihe">
+                <button class="knopf klein" type="button" id="m-passwortseite">Passwort erstellen</button>
+                <button class="knopf klein" type="button" id="m-testen">Testmail senden</button>
+                <button class="knopf klein haupt" type="button" id="m-speichern">Speichern</button>
+                <button class="knopf klein" type="button" id="m-alle">Alle offenen jetzt senden</button>
+                <button class="knopf klein" type="button" id="m-abmelden">Abmelden</button>
+              </div>
+              <p class="meldezeile" id="m-status" role="status"></p>
+            </section>
+          </div>
+        </article>
+
+        <article class="karte glas abschnitt">
+          <h2>Datensicherung</h2>
+          <p class="erklaerung">Sichert Dokumentenliste und Fristen. Die abgelegten Dateien im Zielordner gehören nicht dazu. Briefly sichert außerdem einmal pro Tag und vor jedem Update.</p>
+          <p id="s-letzte"></p>
+          <div class="reihe">
+            <button class="knopf klein haupt" type="button" id="s-sichern">Jetzt sichern …</button>
+            <button class="knopf klein" type="button" id="s-wiederherstellen">Wiederherstellen …</button>
+            <button class="knopf klein" type="button" id="s-ordner">Sicherungsordner</button>
+          </div>
+        </article>
+
+        <article class="karte glas abschnitt">
+          <h2>Support und Updates</h2>
+          <p class="erklaerung">Der Log-Export packt Protokolle und Systeminfos in eine ZIP-Datei, ohne API-Key und Dokumente. Die Protokolle können Dateinamen und Absender erwähnen – bitte vor dem Weitergeben prüfen.</p>
+          <div class="reihe"><button class="knopf klein" type="button" id="u-logs">Log-Datei exportieren …</button></div>
+          <p id="u-version"></p>
+          <div class="reihe">
+            <button class="knopf klein" type="button" id="u-pruefen">Nach Updates suchen</button>
+            <button class="knopf klein haupt" type="button" id="u-seite" hidden>Download-Seite öffnen</button>
+          </div>
+          <p class="meldezeile" id="u-ergebnis" role="status"></p>
+        </article>
+
+        <div class="speicherleiste glas" id="e-leiste" hidden>
+          <span>Ungespeicherte Änderungen</span>
+          <p class="fehler" id="e-fehler" role="alert"></p>
+          <button class="knopf" type="button" id="e-verwerfen">Verwerfen</button>
+          <button class="knopf haupt" type="submit" form="form-einstellungen">Speichern</button>
+        </div>
+      </div>
+
+      <div class="seite" id="seite-archiv" hidden>
+        <header class="kopf">
+          <div>
+            <h1>Archiv</h1>
+            <p id="ar-summe"></p>
+          </div>
+          <label class="suche glas">
+            <svg><use href="#i-suche"/></svg>
+            <input type="search" id="ar-suche" placeholder="Suchen – auch im Text der Briefe" aria-label="Archiv durchsuchen">
+          </label>
+          <button class="knopf" type="button" data-werkzeug="duplikate" title="Doppelt abgelegte Briefe finden"><svg><use href="#i-stapel"/></svg><span>Duplikate</span></button>
+          <button class="knopf" type="button" data-werkzeug="einlesen" title="Dateien im Zielordner aufnehmen, die Briefly nicht kennt"><svg><use href="#i-eingang"/></svg><span>Einlesen</span></button>
+          <button class="knopf" type="button" id="ar-ordner" title="Absender-Ordner umbenennen oder zusammenführen"><svg><use href="#i-ordner"/></svg><span>Ordner</span></button>
+          <button class="knopf" type="button" id="ar-pruefen" title="Im Explorer verschobene Dateien wiederfinden"><svg><use href="#i-aktualisieren"/></svg><span>Änderungen prüfen</span></button>
+        </header>
+        <div class="filter glas">
+          <select id="ar-absender" aria-label="Nach Absender filtern"></select>
+          <select id="ar-jahr" aria-label="Nach Jahr filtern"></select>
+          <select id="ar-kategorie" aria-label="Nach Kategorie filtern"></select>
+          <button class="knopf klein" type="button" id="ar-zuruecksetzen" hidden>Filter zurücksetzen</button>
+          <label>Sortiert nach
+            <select id="ar-sortierung">
+              <option value="datum">Datum des Briefs</option>
+              <option value="abgelegt">zuletzt abgelegt</option>
+              <option value="absender">Absender</option>
+            </select>
+          </label>
+        </div>
+        <article class="karte glas">
+          <ul class="liste" id="ar-liste"></ul>
+        </article>
+      </div>
+
+      <div class="seite" id="seite-neu" hidden>
+        <header class="kopf">
+          <div>
+            <h1>Neue Dokumente</h1>
+            <p id="neu-summe"></p>
+          </div>
+          <label class="suche glas">
+            <svg><use href="#i-suche"/></svg>
+            <input type="search" id="neu-suche" placeholder="Absender, Betreff oder Datei suchen" aria-label="Neue Dokumente durchsuchen">
+          </label>
+          <button class="knopf haupt" type="button" id="neu-hinzufuegen" title="Dateien hinzufügen"><svg><use href="#i-plus"/></svg><span>Dateien hinzufügen</span></button>
+        </header>
+        <div class="betrieb glas" id="betrieb" role="status"></div>
+        <article class="karte glas" id="neu-karte" hidden>
+          <div class="listenkopf" id="neu-kopf"></div>
+          <ul class="liste" id="dokumente"></ul>
+        </article>
+        <p class="hinweis">Tipp: Dateien lassen sich auch direkt ins Fenster ziehen.</p>
+      </div>
+
+      <div class="seite" id="seite-fristen" hidden>
+        <header class="kopf">
+          <div>
+            <h1>Fristen und Termine</h1>
+            <p id="fristen-summe"></p>
+          </div>
+          <label class="suche glas">
+            <svg><use href="#i-suche"/></svg>
+            <input type="search" id="fristen-suche" placeholder="Absender, Art, Betreff, Ort oder Datei suchen" aria-label="Fristen und Termine durchsuchen">
+          </label>
+          <button class="knopf" type="button" data-werkzeug="termine" title="Abgelegte Einladungen erneut als Termine prüfen"><svg><use href="#i-uhr"/></svg><span>Termine nachprüfen</span></button>
+          <button class="knopf" type="button" data-werkzeug="fristen" title="Abgelegte Dokumente auf übersehene Fristen und Termine prüfen"><svg><use href="#i-suche"/></svg><span>Fristen-Scan</span></button>
+          <button class="knopf haupt" type="button" id="alle-exportieren" title="Alle offenen Fristen und Termine als Kalenderdatei speichern"><svg><use href="#i-export"/></svg><span>Alle exportieren</span></button>
+        </header>
+        <div class="reiter glas" id="reiter" role="tablist" aria-label="Fristen anzeigen"></div>
+        <article class="karte glas">
+          <div class="listenkopf" id="listenkopf"></div>
+          <ul class="liste" id="fristen-gruppen"></ul>
+        </article>
+        <p class="hinweis">Erinnerungen gibt es nur für anstehende Fristen und Termine.</p>
+      </div>
+    </main>
+  </div>
+
+  <div class="fensterknoepfe" id="fensterknoepfe" hidden>
+    <div class="glas">
+      <button type="button" data-fenster="minimieren" title="Minimieren" aria-label="Minimieren"><svg><use href="#i-minimieren"/></svg></button>
+      <button type="button" data-fenster="verkleinern" title="Fenster verkleinern (F11)" aria-label="Fenster verkleinern"><svg><use href="#i-verkleinern"/></svg></button>
+      <button type="button" data-fenster="schliessen" title="Schließen – Briefly läuft beim Symbol neben der Uhr weiter" aria-label="Schließen"><svg><use href="#i-schliessen"/></svg></button>
+    </div>
+  </div>
+  <div class="ablegen" id="ablegen" hidden>
+    <div class="glas"><svg><use href="#i-eingang"/></svg><b>Dateien hier loslassen</b><span>Fotos, Scans und PDFs – auch ein ganzer Stapel in einer Datei</span></div>
+  </div>
+  <dialog class="glas" id="dialog-frist" aria-labelledby="bearbeiten-titel">
+    <form id="form-frist" novalidate>
+      <h2 id="bearbeiten-titel">Frist bearbeiten</h2>
+      <p class="leise datei" id="bearbeiten-datei"></p>
+      <label>Absender<input type="text" id="feld-absender" maxlength="200" autocomplete="off"></label>
+      <label>Datum<input type="date" id="feld-datum" required></label>
+      <label>Art<select id="feld-art"></select></label>
+      <div class="block" id="feld-termin" hidden>
+        <label>Uhrzeit<input type="time" id="feld-uhrzeit"></label>
+        <label>Ort<input type="text" id="feld-ort" maxlength="200" autocomplete="off"></label>
+      </div>
+      <p class="fehler" id="bearbeiten-fehler" role="alert"></p>
+      <div class="knoepfe">
+        <button class="knopf" type="button" id="bearbeiten-abbrechen">Abbrechen</button>
+        <button class="knopf haupt" type="submit">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog class="glas gross" id="dialog-pruefen" aria-labelledby="p-titel">
+    <form id="form-pruefen" novalidate>
+      <header><h2 id="p-titel">Dokument prüfen</h2><p class="leise datei" id="p-datei"></p></header>
+      <div class="pruefen">
+        <div class="vorschau" id="p-vorschau"></div>
+        <div class="formular" id="p-formular">
+          <div id="p-warnungen"></div>
+          <div class="block" id="p-duplikat"></div>
+          <div class="reihe" id="p-foto" hidden><button class="knopf klein" type="button" id="p-foto-bearbeiten">Foto drehen / zuschneiden</button></div>
+          <fieldset id="p-gruppe"><legend>Gehören diese Dateien dazu (Rückseite, weitere Seiten)?</legend><div id="p-gruppe-liste"></div></fieldset>
+          <label>Absender<input type="text" id="p-absender" list="p-absender-liste" autocomplete="off" maxlength="200"></label>
+          <div class="aehnlich" id="p-aehnlich" hidden></div>
+          <label>Betreff<input type="text" id="p-betreff" autocomplete="off" maxlength="300"></label>
+          <div class="paar">
+            <label>Datum<input type="date" id="p-datum"></label>
+            <label>Ablage-Jahr (Ordner)<input type="text" id="p-ablage_jahr" list="p-jahr-liste" autocomplete="off" maxlength="40"></label>
+          </div>
+          <div class="paar">
+            <label>Kategorie<input type="text" id="p-kategorie" list="p-kategorie-liste" autocomplete="off" maxlength="80"></label>
+            <label>Empfänger<input type="text" id="p-empfaenger" autocomplete="off" maxlength="200"></label>
+          </div>
+          <div id="p-termin"></div>
+          <label>Zusammenfassung<textarea id="p-kurzzusammenfassung" rows="3" maxlength="4000"></textarea></label>
+          <datalist id="p-absender-liste"></datalist><datalist id="p-jahr-liste"></datalist><datalist id="p-kategorie-liste"></datalist>
+        </div>
+      </div>
+      <p class="fehler" id="p-fehler" role="alert"></p>
+      <div class="knoepfe">
+        <button class="knopf gefahr" type="button" id="p-verwerfen">Verwerfen</button>
+        <button class="knopf" type="button" id="p-spaeter">Später</button>
+        <button class="knopf haupt" type="submit" id="p-bestaetigen">Bestätigen &amp; ablegen</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog class="glas gross" id="dialog-aufteilen" aria-labelledby="a-summe">
+    <div class="aufteilen">
+      <header><h2 id="a-summe"></h2><p class="leise datei" id="a-datei"></p></header>
+      <ul id="a-seiten"></ul>
+      <p class="fehler" id="a-fehler" role="alert"></p>
+      <div class="knoepfe">
+        <span class="leise">Das Original bleibt erhalten (Ordner „Aufgeteilt (Originale)“).</span>
+        <button class="knopf" type="button" id="a-abbrechen">Abbrechen</button>
+        <button class="knopf haupt" type="button" id="a-bestaetigen"></button>
+      </div>
+    </div>
+    <div class="grossansicht" id="a-gross" hidden title="Klicken zum Schließen"><img alt="Vergrößerte Seite"></div>
+  </dialog>
+  <dialog class="glas gross" id="dialog-dokument" aria-labelledby="ar-titel">
+    <form id="form-dokument" novalidate>
+      <header><h2 id="ar-titel"></h2><p class="leise datei" id="ar-ort"></p></header>
+      <div class="pruefen">
+        <div class="vorschau" id="ar-vorschau"></div>
+        <div class="formular" id="ar-formular">
+          <div class="reihe">
+            <button class="knopf klein haupt" type="button" id="ar-oeffnen">Öffnen</button>
+            <button class="knopf klein" type="button" id="ar-ordner-oeffnen">Ordner öffnen</button>
+            <button class="knopf klein" type="button" id="ar-zurueck">Zurück in den Eingang</button>
+          </div>
+          <label>Absender<input type="text" id="ar-f-absender" list="ar-absender-liste" autocomplete="off" maxlength="200"></label>
+          <label>Betreff<input type="text" id="ar-f-betreff" autocomplete="off" maxlength="300"></label>
+          <div class="paar">
+            <label>Datum<input type="date" id="ar-f-datum"></label>
+            <label>Empfänger<input type="text" id="ar-f-empfaenger" autocomplete="off" maxlength="200"></label>
+          </div>
+          <label>Kategorie<input type="text" id="ar-f-kategorie" list="ar-kategorie-liste" autocomplete="off" maxlength="80"></label>
+          <label>Zusammenfassung<textarea id="ar-f-kurzzusammenfassung" rows="4" maxlength="4000"></textarea></label>
+          <div class="dokument-fristen" id="ar-fristen"></div>
+          <datalist id="ar-absender-liste"></datalist><datalist id="ar-kategorie-liste"></datalist>
+        </div>
+      </div>
+      <p class="fehler" id="ar-fehler" role="alert"></p>
+      <div class="knoepfe">
+        <button class="knopf gefahr" type="button" id="ar-entfernen">Entfernen</button>
+        <button class="knopf" type="button" id="ar-schliessen">Schließen</button>
+        <button class="knopf haupt" type="submit" id="ar-speichern">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog class="glas" id="dialog-ordner" aria-labelledby="o-titel">
+    <form id="form-ordner" novalidate>
+      <h2 id="o-titel">Ordner verwalten</h2>
+      <p>Wähle die Ordner, die zusammengehören, etwa Schreibweisen derselben Stelle. Bei nur einem wird er umbenannt.</p>
+      <div class="ordnerliste" id="o-liste"></div>
+      <label>Neuer bzw. gemeinsamer Name<input type="text" id="o-name" autocomplete="off" maxlength="100"></label>
+      <p class="fehler" id="o-fehler" role="alert"></p>
+      <div class="knoepfe">
+        <button class="knopf" type="button" id="o-schliessen">Schließen</button>
+        <button class="knopf haupt" type="submit">Weiter</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog class="glas gross" id="dialog-werkzeug" aria-labelledby="w-titel">
+    <div class="aufteilen">
+      <header><h2 id="w-titel"></h2><p class="leise datei" id="w-text"></p></header>
+      <div class="w-inhalt" id="w-inhalt"></div>
+      <p class="fehler" id="w-fehler" role="alert"></p>
+      <div class="knoepfe"><button class="knopf" type="button" id="w-schliessen">Schließen</button><div class="reihe" id="w-aktionen"></div></div>
+    </div>
+  </dialog>
+  <dialog class="glas gross" id="dialog-bild" aria-labelledby="b-titel">
+    <div class="aufteilen">
+      <header><h2 id="b-titel">Foto bearbeiten</h2><p class="leise datei" id="b-hinweis"></p></header>
+      <div class="reihe">
+        <span class="umschalter" id="b-modus" role="group" aria-label="Art der Auswahl">
+          <button type="button" data-modus="rechteck">Rechteck</button><button type="button" data-modus="vier">4 Punkte</button>
+        </span>
+        <button class="knopf klein" type="button" id="b-links">Links drehen</button>
+        <button class="knopf klein" type="button" id="b-rechts">Rechts drehen</button>
+        <button class="knopf klein" type="button" id="b-zuruecksetzen">Zurücksetzen</button>
+      </div>
+      <div class="b-rahmen" id="b-rahmen"><canvas id="b-flaeche"></canvas></div>
+      <p class="fehler" id="b-fehler" role="alert"></p>
+      <div class="knoepfe">
+        <span class="leise">Das bisherige Foto wandert in den Papierkorb.</span>
+        <button class="knopf" type="button" id="b-abbrechen">Abbrechen</button>
+        <button class="knopf haupt" type="button" id="b-speichern">Speichern</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog class="glas einrichtung" id="dialog-einrichtung" aria-labelledby="s-titel">
+    <div class="aufteilen">
+      <header><p class="vorzeile" id="s-stufe"></p><h2 id="s-titel"></h2></header>
+      <div class="s-inhalt" id="s-inhalt"></div>
+      <p class="fehler" id="s-fehler" role="alert"></p>
+      <div class="knoepfe" id="s-fuss"></div>
+    </div>
+  </dialog>
+  <dialog class="glas gross" id="dialog-vergleich" aria-labelledby="v-titel">
+    <div class="aufteilen">
+      <header><h2 id="v-titel"></h2><p class="leise datei" id="v-text"></p></header>
+      <div class="v-spalten" id="v-spalten"></div>
+      <div class="knoepfe" id="v-fuss"></div>
+    </div>
+  </dialog>
+  <dialog class="glas" id="dialog-frage" aria-labelledby="frage-titel">
+    <form method="dialog">
+      <h2 id="frage-titel"></h2>
+      <p id="frage-text"></p>
+      <div class="knoepfe">
+        <button class="knopf" value="nein" id="frage-nein" autofocus>Abbrechen</button>
+        <button class="knopf" value="alternativ" id="frage-alternativ" hidden></button>
+        <button class="knopf haupt" value="ja" id="frage-ja"></button>
+      </div>
+    </form>
+  </dialog>
+  <div class="meldung glas" id="meldung" role="status" hidden></div>
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="i-uebersicht" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="10" rx="2"/><rect x="13" y="3" width="8" height="6" rx="2"/><rect x="13" y="11" width="8" height="10" rx="2"/><rect x="3" y="15" width="8" height="6" rx="2"/></symbol>
+    <symbol id="i-eingang" viewBox="0 0 24 24"><path d="M3 13l2.5-8a2 2 0 011.9-1.4h9.2A2 2 0 0118.5 5L21 13v5a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/></symbol>
+    <symbol id="i-frist" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M12 13v3l2 1"/></symbol>
+    <symbol id="i-archiv" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 002 2h10a2 2 0 002-2V9M10 13h4"/></symbol>
+    <symbol id="i-zahnrad" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.500 12h3M5.300 5.300l2.1 2.100M16.600 16.600l2.100 2.100M18.700 5.300l-2.100 2.100M7.400 16.600l-2.100 2.100"/></symbol>
+    <symbol id="i-suche" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-haken" viewBox="0 0 24 24"><path d="M5 12.5l4.500 4.500L19 7.500"/></symbol>
+    <symbol id="i-brief" viewBox="0 0 24 24"><path d="M6 3h8l5 5v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></symbol>
+    <symbol id="i-stapel" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5M3 17l9 5 9-5"/></symbol>
+    <symbol id="i-warnung" viewBox="0 0 24 24"><path d="M12 4l9.500 16.500h-19z"/><path d="M12 10v5M12 17.800v.2"/></symbol>
+    <symbol id="i-uhr" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/></symbol>
+    <symbol id="i-stift" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.500l4 4"/></symbol>
+    <symbol id="i-zurueck" viewBox="0 0 24 24"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 016 6"/></symbol>
+    <symbol id="i-ordner" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2.500h8a2 2 0 012 2V17a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></symbol>
+    <symbol id="i-aktualisieren" viewBox="0 0 24 24"><path d="M20 11a8 8 0 00-14.500-4M4 13a8 8 0 0014.500 4"/><path d="M5 3v4h4M19 21v-4h-4"/></symbol>
+    <symbol id="i-minimieren" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-verkleinern" viewBox="0 0 24 24"><rect x="4" y="8" width="12" height="12" rx="1.5"/><path d="M8 8V5.5A1.5 1.5 0 019.5 4H18.5A1.5 1.5 0 0120 5.5V14.5A1.5 1.5 0 0118.5 16H16"/></symbol>
+    <symbol id="i-schliessen" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 4v11M7.500 10.500L12 15l4.500-4.500"/><path d="M5 19h14"/></symbol>
+  </svg>
+
+  <script src="beispieldaten.js"></script>
+  <script src="gemeinsam.js"></script>
+  <script src="uebersicht.js"></script>
+  <script src="fristen.js"></script>
+  <script src="neu.js"></script>
+  <script src="archiv.js"></script>
+  <script src="einstellungen.js"></script>
+  <script src="bild.js"></script>
+  <script src="werkzeuge.js"></script>
+  <script src="einrichtung.js"></script>
+  <script src="vergleich.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
