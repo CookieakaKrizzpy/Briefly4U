@@ -14,6 +14,9 @@ Briefly liest Fotos und Scans deiner Briefe aus, benennt die Dateien
 vernünftig, legt sie nach Absender und Jahr ab und erinnert dich an Fristen und
 Termine.
 
+Das Projekt ist noch jung. Wenn etwas hakt oder fehlt, schreib es in die
+[Issues](../../issues), bitte ohne Fotos oder Angaben aus echten Briefen.
+
 ## Wie es dazu kam
 
 Server einrichten, mit Docker-Containern jonglieren, nachts um drei einen
