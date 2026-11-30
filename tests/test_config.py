@@ -20,7 +20,7 @@ class TestGetterStandardwerte:
 
     def test_ignoriert_allgemeine_ollama_host_variable(self, isolierte_umgebung, monkeypatch):
         """Ein systemweites OLLAMA_HOST darf nicht übernommen werden."""
-        monkeypatch.setenv("OLLAMA_HOST", "http://100.122.40.101:11434")
+        monkeypatch.setenv("OLLAMA_HOST", "http://192.0.2.10:11434")
         assert config.get_ollama_host() == "http://127.0.0.1:11434"
 
     def test_env_datei_wird_gelesen(self, isolierte_umgebung):

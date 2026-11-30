@@ -416,7 +416,7 @@ def test_start_ollama_server_laedt_herunter_wenn_nirgends_ollama(monkeypatch, tm
 
 class TestServerEnvHost:
     def test_server_lauscht_dort_wo_briefly_ihn_sucht_statt_der_systemweiten_variable(self, monkeypatch, tmp_path):
-        monkeypatch.setenv("OLLAMA_HOST", "100.122.40.101:11434")  # z. B. Adresse eines anderen Rechners
+        monkeypatch.setenv("OLLAMA_HOST", "192.0.2.10:11434")  # z. B. Adresse eines anderen Rechners
         monkeypatch.setattr(ollama_bootstrap, "_models_dir", lambda: tmp_path / "m")
 
         env, _ = ollama_bootstrap._server_env(False, host="http://localhost:11434")
