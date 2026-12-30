@@ -100,9 +100,8 @@ rund 8 GB freien Speicher. Empfohlen ist eine NVIDIA-Grafikkarte mit mindestens
 8 GB. Auf so einer Karte dauert eine PDF-Seite etwa eine halbe Minute, ein Foto
 gut eine Minute. Ohne Grafikkarte funktioniert es auch, aber viel langsamer.
 
-Die neue Version folgt in Kürze. Dann lädst du unter
-[Releases](../../releases) die Datei `Briefly-Setup-<Version>.exe`
-(etwa 80 MB) und führe sie aus. Administratorrechte sind nicht nötig. Beim
+Lade unter [Releases](../../releases) die Datei `Briefly-Setup-<Version>.exe`
+(etwa 60 MB) und führe sie aus. Administratorrechte sind nicht nötig. Beim
 ersten Start lädt Briefly Ollama und das Modell herunter, falls sie fehlen.
 
 Ein Update installierst du einfach darüber, Dokumente, Fristen und Einstellungen

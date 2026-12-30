@@ -84,7 +84,7 @@ Dokumente nebeneinander.
 
 "Foto drehen / zuschneiden" beim Prüfen und im Archiv: drehen, Ausschnitt
 aufziehen oder vier Ecken auf das Papier setzen. Das alte Foto geht in den
-Papierkorb.
+Papierkorb. iPhone-Fotos (HEIC) werden dabei als JPG gespeichert.
 
 ## Einlesen und Fristen-Scan
 

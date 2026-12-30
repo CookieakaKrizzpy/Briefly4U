@@ -8,9 +8,15 @@ Zustimmung des Rechteinhabers ist es nicht gestattet, die Software oder
 Teile davon zu kopieren, zu verändern, zu verbreiten, zu veröffentlichen,
 unterzulizenzieren oder zu verkaufen.
 
-Die über die "Releases" dieses Repositories bereitgestellten, fertig
-gebauten Programmdateien dürfen zum persönlichen, nicht-kommerziellen
-Gebrauch heruntergeladen und ausgeführt werden.
+Die als "Releases" bereitgestellten, fertig gebauten Programmdateien dürfen
+zum persönlichen, nicht-kommerziellen Gebrauch heruntergeladen und ausgeführt
+werden.
+
+Die Software enthält Bibliotheken Dritter, für die deren eigene Lizenzen
+gelten (Datei THIRD_PARTY.md und Ordner "lizenzen"). Bibliotheken unter der
+GNU Lesser General Public License dürfen ausgetauscht werden. Dafür darf das
+Programm so weit untersucht werden, wie es diese Lizenz verlangt. Diese Rechte
+werden durch die Regeln oben nicht eingeschränkt.
 
 DIE SOFTWARE WIRD OHNE JEGLICHE GEWÄHRLEISTUNG BEREITGESTELLT, WEDER
 AUSDRÜCKLICH NOCH STILLSCHWEIGEND, EINSCHLIESSLICH, ABER NICHT BESCHRÄNKT
